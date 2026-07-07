@@ -11,6 +11,7 @@ A GNOME Shell + macOS menu-bar panel for **Claude Code** plan usage (and optiona
 - [[Settings]] — all preferences
 - [[Cursor Integration]] — optional team-spend section
 - [[macOS]] — the SwiftUI menu-bar app
+- [[Status Line]] — condensed usage under the Claude Code prompt
 - [[Troubleshooting]] — common issues and fixes
 - [[Architecture]] — how the code is laid out
 - [[FAQ]]
