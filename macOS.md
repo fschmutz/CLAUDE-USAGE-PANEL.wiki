@@ -9,16 +9,31 @@ On macOS, Claude Code stores its OAuth token in the **login Keychain**, not in
 (falling back to the file if present). The first read may prompt for Keychain access —
 click **Always Allow**.
 
-## Build a distributable app
+## Install
 
 ```bash
-cd macos
-./build-app.sh          # ClaudeUsagePanel.app (LSUIElement, no Dock icon)
+./install.sh macos          # build, install to /Applications, launch
 ```
+
+Builds `ClaudeUsagePanel.app` (`LSUIElement`, no Dock icon), ad-hoc signs it, copies
+it to `/Applications`, and opens it. Version comes from `package.json`.
 
 ## Start at login
 
-System Settings → General → Login Items → **+** → add the built app.
+On first launch the app registers itself as a login item via `SMAppService`
+(macOS 13+) — like the GNOME extension auto-enables. Toggle it any time under
+**Settings ▸ Start at login**, or remove it in System Settings ▸ General ▸ Login
+Items. (Running a bare `swift run`/binary instead? Add it manually via Login Items.)
+
+## Updating
+
+```bash
+./install.sh update         # or: update --pull
+```
+
+Quits the running app, replaces it in `/Applications`, and relaunches the new
+build — so the upgrade actually takes effect. `./install.sh --uninstall macos`
+removes it.
 
 ## Signing / notarization
 

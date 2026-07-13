@@ -15,14 +15,14 @@ macOS app (token from `~/.claude/.credentials.json` or the macOS Keychain).
 ## Install
 
 ```bash
-cd claude-code
-./install.sh
+./install.sh statusline
 ```
 
-`install.sh` copies the script into `~/.claude` and merges a `statusLine` entry
-into `~/.claude/settings.json` without clobbering other settings (idempotent).
-Open a new session or run `/statusline` to see it. Needs only Node.js (already
-present — Claude Code runs on it) and a Claude Code login.
+Copies the script into `~/.claude` and merges a `statusLine` entry into
+`~/.claude/settings.json` without clobbering other settings (idempotent). Open a
+new session or run `/statusline` to see it. To upgrade later, `./install.sh update`
+(or `update --pull`) reinstalls it. Needs only Node.js (already present — Claude
+Code runs on it) and a Claude Code login.
 
 ## Behavior
 

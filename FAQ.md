@@ -8,6 +8,11 @@ no telemetry. Cursor/ccusage run only when you enable them.
 Wayland loads new GNOME Shell extensions only at login. After the first install, updates also need
 a relog to take effect.
 
+**How do I update to a new version?**
+From your clone: `./install.sh update --pull`. It pulls the latest and reinstalls only the
+targets you already have. Status line: next session. GNOME: log out / back in. macOS: it quits
+and relaunches the app for you.
+
 **Why is cost separate from the percentages?**
 The official API exposes plan-limit percentages, not a dollar cost on subscription plans. Cost is
 computed locally from your `~/.claude/projects/*.jsonl` logs by `ccusage`.
