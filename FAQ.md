@@ -1,5 +1,10 @@
 # FAQ
 
+**Can I just ask Claude or Cursor how much I've used?**
+Yes — install the [[MCP Tool]] (`./install.sh mcp`, the Claude Code plugin, or the
+"Add to Cursor" button on the landing page) and ask "how much of my plan have I
+used?" in any conversation.
+
 **Does it send my token anywhere?**
 No. It reads your existing local token and calls Anthropic's official API with it. Nothing else,
 no telemetry. Cursor/ccusage run only when you enable them.
@@ -25,4 +30,5 @@ otherwise it shows spend.
 Yes — a native SwiftUI app under `macos/`. See [[macOS]].
 
 **Is it on extensions.gnome.org?**
-Submission is in review. Until then, install from source or a release zip.
+A listing is planned (see PUBLISHING.md). Until then, install with the one-liner,
+from source, or from a release zip.

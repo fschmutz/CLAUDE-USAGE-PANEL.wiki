@@ -1,17 +1,26 @@
 # Claude Usage Panel — Wiki
 
-A GNOME Shell + macOS menu-bar panel for **Claude Code** plan usage (and optional **Cursor** team spend).
+See your **Claude Code** plan usage everywhere: the GNOME top bar, the macOS menu
+bar, a status line under the Claude Code prompt, or by just asking Claude / Cursor
+(MCP). Optional **Cursor** team spend.
 
-- 🌐 **Landing site:** https://fschmutz.github.io/claude-usage-panel/
-- 💾 **Releases:** https://github.com/fschmutz/claude-usage-panel/releases
+- 🌐 **Landing site + one-click installs:** <https://fschmutz.github.io/claude-usage-panel/>
+- 💾 **Releases:** <https://github.com/fschmutz/claude-usage-panel/releases>
+
+One-line install (auto-detects your platform):
+
+```bash
+curl -fsSL https://fschmutz.github.io/claude-usage-panel/install | bash
+```
 
 ## Pages
 
-- [[Installation]] — GNOME (Linux) and macOS
+- [[Installation]] — every client: GNOME, macOS, status line, MCP
 - [[Settings]] — all preferences
 - [[Cursor Integration]] — optional team-spend section
 - [[macOS]] — the SwiftUI menu-bar app
 - [[Status Line]] — condensed usage under the Claude Code prompt
+- [[MCP Tool]] — ask Claude or Cursor for your usage in-conversation
 - [[Troubleshooting]] — common issues and fixes
 - [[Architecture]] — how the code is laid out
 - [[FAQ]]
