@@ -25,7 +25,7 @@ Quick toggles (Cost, Alerts, Refresh) live in the dropdown; a full **Settings** 
 | **Show Cursor usage** | Add the Cursor team-spend section (see [[Cursor Integration]]). |
 | **Session pings** | Schedule the `claude` ping that opens the 5h window: on/off, times, weekdays, **Suggest times** for your working day, and the coverage it reaches. Writes the same systemd units / launchd agent as `./install.sh sessionping`, and shows when a ping last fired (see [[Installation]]). |
 | **Show today's sessions** | List today's sessions in the dropdown, ranked by the tokens each spent, with a click to resume one (see below). |
-| **Enable named accounts** | Off by default: nothing account-related is shown until it is on. Then the saved Claude logins appear: save the current one under a name, remove one, the auto-switch toggle + threshold. The same toggle also sits in the dropdown / menu next to the account rows. See [[Accounts]]. |
+| **Enable named accounts** | Off by default: nothing account-related is shown until it is on. Then the saved Claude logins appear: save the current one under a name, remove one, the auto-switch toggle + threshold. The same toggle also sits in the dropdown / menu next to the account rows, unless **Show the auto-switch toggle in the dropdown** is off. See [[Accounts]]. |
 | **Show the account name in the top bar / menu bar** | Prefix the readout with the active saved account's name: `PRO · Session 42%`. The prefix appears only once you have saved more than one login, and only while the whole readout fits the bar's 20-character budget - a name that would not fit is dropped rather than abbreviated (the dropdown names it in full). |
 | **Terminal** | Which terminal a resume click opens. GNOME: a binary name, empty means autodetect (`$TERMINAL`, then ghostty, kitty, wezterm, alacritty, foot, gnome-terminal, konsole, tilix, xfce4-terminal, xterm). macOS: Automatic / Terminal / iTerm. |
 
@@ -53,7 +53,10 @@ Every poll in which a limit actually moved appends one line to
 `~/.local/state/claude-usage-panel/history.jsonl`
 (`~/Library/Application Support/…` on macOS), pruned to 90 days on start. That
 is what lets each card say *peak 71% this week · 84% last* long after Claude's
-own 30-day cleanup, and what the MCP tool's `trend` field reads. Delete the
-file to forget it; both panels write it and the MCP server only reads it.
+own 30-day cleanup, and what the MCP tool's `trend` field reads. Each line is
+filed under the login it was polled as (`"a"`, the `oauthAccount` uuid), so
+with several saved accounts a card only ever compares a login against its own
+weeks. Delete the file to forget it; both panels write it and the MCP server
+only reads it.
 
 Preferences persist in dconf (GNOME) / `UserDefaults` (macOS); the Cursor Admin API key is the exception and lives in the system keyring (libsecret) / the login Keychain.
