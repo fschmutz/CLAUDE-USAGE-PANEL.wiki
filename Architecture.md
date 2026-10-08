@@ -205,7 +205,7 @@ install.sh              # installer entrypoint: argument loop + dispatch
 scripts/install/        # one file per target, sourced by install.sh
 ├── ui.sh               # info/ok/skip/act and the --dry-run wrapper
 ├── scheduler.sh        # the systemd-timer / launchd-agent / cron triple, once
-└── gnome.sh macos.sh node.sh cli.sh autoupdate.sh sessionping.sh cost.sh targets.sh
+└── gnome.sh macos.sh node.sh cli.sh autoupdate.sh sessionping.sh cost.sh waiting.sh targets.sh
 scripts/auto-update.sh  # daily: newest released tag → ff-only → install.sh update
 scripts/session-ping.sh # scheduled: 1-turn haiku ping so the 5h window opens on time
 scripts/lib.sh          # log/say/die/lock, shared by the two standalone workers
@@ -250,5 +250,6 @@ Code pipes on stdin - no credentials, no network.
 [`.pre-commit-config.yaml`](https://github.com/fschmutz/claude-usage-panel/blob/main/.pre-commit-config.yaml);
 beyond the file-hygiene set it runs `gitleaks`, `private-names` + `private-names-message`,
 `eslint`, `shellcheck`, `shfmt`, `markdownlint`, `actionlint`, `zizmor`, `no-em-dash`,
-`swift-format`, `check-versions`, `file-size` (the 700-line ceiling) and `i18n-catalogs`. `npm test` + `swift test` cover the
+`swift-format`, `check-versions`, `file-size` (the 700-line ceiling), `i18n-catalogs` and `knip`
+(unused files, exports and dependencies; `knip.jsonc`). `npm test` + `swift test` cover the
 pure logic and the cross-port parity contract; the rest of CI is on [[CI]].

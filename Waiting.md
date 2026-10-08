@@ -17,15 +17,22 @@ Claude Code hooks write a small marker next to the live-session registry
 | `Stop` | mark **idle** - the turn ended and the prompt is waiting on you. Stop does **not** clear the marker. |
 | `UserPromptSubmit` | clear - you just sent work |
 | `PreToolUse` | clear - the agent is working |
+| `PostToolUse` | clear - a tool you approved is done; the permission prompt is no longer waiting |
 | `SessionEnd` | clear - the session is gone |
 
-A marker whose pid is no longer a live Claude Code process is ignored, so a
-crash or a reused pid cannot leave a ghost row.
+A marker counts only for the live session that wrote it - same pid **and**
+same session id - so a crash, or a pid the kernel later reuses for another
+session, cannot leave a ghost row. A re-mark for the same session and reason
+keeps the original time, so the age does not jump back to 0s when Claude
+Code's idle reminder fires a minute after Stop.
 
-The hooks are merged into `~/.claude/settings.json` whenever the Node tree is
-installed (`./install.sh statusline`, `mcp`, `cli`, and `gnome` / `macos` when
-Node is on PATH). Other hooks you already have are left alone. Uninstalling
-the last Node consumer removes ours.
+**Opt-in.** The `PreToolUse` / `PostToolUse` hooks start `node` on every tool
+call of every session, so only `./install.sh waiting` merges them into
+`~/.claude/settings.json` - no other target does. It also turns the section on
+in the installed panel(s): GNOME `waiting-enabled`, macOS `waitingEnabled`,
+both off by default (with it off, the session registry is not read). Other
+hooks you already have are left alone; `./install.sh --uninstall waiting`
+removes ours and turns the section off.
 
 ## Surfaces
 
@@ -40,7 +47,8 @@ the last Node consumer removes ours.
 ## Install
 
 ```bash
-./install.sh cli          # hooks + claudectl waiting
+./install.sh waiting      # the hooks, and the panel section on
+./install.sh cli          # claudectl waiting (list / focus)
 ./install.sh statusline --segments=context,limits,tokens,ping,waiting
 ```
 
@@ -50,5 +58,5 @@ Manual hook command, if you wire `~/.claude/settings.json` yourself:
 node "/home/you/.claude/claude-usage-panel/claude-code/waiting-hook.js"
 ```
 
-on `Notification`, `UserPromptSubmit`, `PreToolUse`, `Stop` and `SessionEnd`.
+on `Notification`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop` and `SessionEnd`.
 The hook reads the payload on stdin and never fails the session.
