@@ -42,6 +42,19 @@ half of that: Claude Code hooks write `<pid>.waiting.json` next to the
 registry, `Stop` marks idle (the prompt is waiting; it does not clear), and
 the list joins markers to live pids only, oldest wait first.
 
+**Pause and resume** (`tests/fixtures/pause.json`, asserted by
+`tests/pause.test.js` and the Swift `Pause.swift` twin) is its write half: `lib/pure/pause.js` holds the
+request, delivery and verdict shapes, `shouldDeliver` (TTL, targets, once per
+request) and `pauseBindingOk` (the process it was sent to), the row state
+machine, `pauseRows` (the one row join the CLI and GNOME run, and the macOS
+app reads through `pause-status --json`), the summary, and the protocol texts.
+The Swift twin covers only what the app reads (request, row states, summary,
+row names, text cleaning, the status JSON); the delivery side is Node-only;
+`claude-code/pause.js` does the 0600 file I/O under
+`<state dir>/claude-usage-panel/pause/`, `pause-hook.js` delivers it (an
+asyncRewake waiter + a PreToolUse backstop, claimed exactly once). See
+[[Pause]].
+
 **Session pings and today's sessions** are the third piece of the contract
 (`tests/fixtures/sessions.json`, asserted by `tests/sessions.test.js` and the
 Swift `SessionsParityTests`): the ping-stamp parser and its "last 05:30 /
@@ -84,7 +97,8 @@ claude-usage-panel@fschmutz.github.io/   # GNOME Shell extension (GJS / ESM)
     │   ├── codex.js    # named OpenAI Codex logins
     │   ├── snapshots.js# the claudectl snapshot summary the preferences show
     │   ├── layout.js   # dropdown geometry (GNOME-only: no Swift mirror)
-    │   └── waiting.js  # waiting-on-you list: hook events, markers, age, focus plan
+    │   ├── waiting.js  # waiting-on-you list: hook events, markers, age, focus plan
+    │   └── pause.js    # pause / resume: request, delivery and verdict shapes, row state, the protocol texts
     ├── claudeFiles.js  # the live credentials + oauthAccount, read one way
     ├── claudeUsage.js  # /oauth/usage fetch (live or saved token)
     ├── accounts.js     # the account store's GJS I/O
@@ -100,6 +114,8 @@ claude-usage-panel@fschmutz.github.io/   # GNOME Shell extension (GJS / ESM)
     ├── sessionsSection.js # the dropdown's today's-sessions rows + terminal launch
     ├── waiting.js      # live-session registry + waiting markers (GJS I/O)
     ├── waitingSection.js # the dropdown's waiting-on-you rows + focus
+    ├── pause.js        # pause / resume rows from the claudectl store (async reads; the panel never writes)
+    ├── pauseSection.js # the dropdown's Pause all / Resume all, per-session Pause + state, via claudectl
     ├── sessionPing.js  # reads/writes the systemd units + the last-ping stamp
     ├── sessionPingUnit.js # the unit text itself (pure, shared with install.sh)
     ├── snapshots.js    # reads the claudectl snapshot store for the preferences
@@ -130,6 +146,7 @@ macos/                  # native SwiftUI MenuBarExtra app (SwiftPM)
     │   ├── WindowPlanner.swift       # session-window planner (twin of pure/pings.js)
     │   ├── Snapshots.swift           # the claudectl snapshot summary
     │   ├── Waiting.swift             # waiting-on-you list (twin of pure/waiting.js)
+    │   ├── Pause.swift               # pause / resume shapes, row state, summary (twin of pure/pause.js)
     │   ├── HttpFailure.swift         # usage-endpoint error bodies, transient statuses
     │   ├── ShellQuote.swift          # POSIX single-quoting
     │   ├── DataProvenance.swift      # official vs estimated figures
@@ -157,6 +174,8 @@ macos/                  # native SwiftUI MenuBarExtra app (SwiftPM)
         ├── CodexView.swift           # the optional Codex section in the popup and Settings
         ├── Sessions.swift            # the same index + the terminal launch (osascript)
         ├── Waiting.swift             # live-session registry + waiting markers + focus
+        ├── PauseState.swift          # pause / resume through claudectl, followed until terminal
+        ├── PauseView.swift           # the opt-in Pause section in the popup and Settings
         ├── SavedSessions.swift       # the claudectl snapshot store in Settings
         ├── SessionPing.swift         # the launchd agent (twin of the systemd units)
         ├── SessionPingSettings.swift # session pings as the UI sees them
@@ -187,6 +206,9 @@ claude-code/            # the Node clients' I/O over lib/pure/ (installed with i
 ├── waiting.js          # live registry + waiting markers; focus via layout.js
 ├── waiting-hook.js     # Claude Code hook: mark / clear `<pid>.waiting.json`
 ├── waiting-cli.js      # `claudectl waiting`: list and focus
+├── pause.js            # openPause(io): the pause request, deliveries, verdicts, waiter locks, checkpoints
+├── pause-hook.js       # Claude Code hook: asyncRewake waiter (SessionStart / Stop) + PreToolUse backstop
+├── pause-cli.js        # `claudectl session pause | resume | report | pause-status`
 └── claudectl.js        # the claudectl entry point: dispatches to the groups
 
 mcp/                    # MCP server (Claude Code, Cursor…)
@@ -205,7 +227,7 @@ install.sh              # installer entrypoint: argument loop + dispatch
 scripts/install/        # one file per target, sourced by install.sh
 ├── ui.sh               # info/ok/skip/act and the --dry-run wrapper
 ├── scheduler.sh        # the systemd-timer / launchd-agent / cron triple, once
-└── gnome.sh macos.sh node.sh cli.sh autoupdate.sh sessionping.sh cost.sh waiting.sh targets.sh
+└── gnome.sh macos.sh node.sh cli.sh autoupdate.sh sessionping.sh cost.sh waiting.sh pause.sh targets.sh
 scripts/auto-update.sh  # daily: newest released tag → ff-only → install.sh update
 scripts/session-ping.sh # scheduled: 1-turn haiku ping so the 5h window opens on time
 scripts/lib.sh          # log/say/die/lock, shared by the two standalone workers
