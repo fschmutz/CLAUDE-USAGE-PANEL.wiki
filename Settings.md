@@ -33,11 +33,11 @@ Quick toggles (Cost, Alerts, Refresh) live in the dropdown; a full **Settings** 
 | Option | What it does |
 | --- | --- |
 | **Refresh interval** | Minutes between polls (default 10). It is a floor, not a fixed rate: after three polls in which nothing moved the clients back off to at most 15 minutes, a poll is always pulled forward to just after the nearest reset, and both panels also refresh on wake from sleep and when the network comes back. |
-| **Top bar shows** (GNOME) | Worst limit, or the current session. |
+| **Top bar shows** (GNOME) / **Menu bar shows** (macOS) | Worst limit, or the current session. GSettings `panel-mode` / UserDefaults `panelMode`: `worst`, `session`. |
 | **Per-model limits** | Show the weekly Fable card (on by default). Off hides it from the dropdown and the top-bar ranking; its usage still counts in the all-models weekly card, and alerts still fire. |
 | **Compact cards** | Each limit card shows its name, percentage, bar and reset countdown only (off by default). |
 | **Limit-crossing alerts** | Notify when a limit reaches 90% / 100%. |
-| **Run on limit crossing or reset** | A shell command run when a limit crosses 90% / 100% or when its window resets. Placeholders: `%e` event (`threshold` or `reset`), `%l` label, `%p` percent, `%t` threshold, `%k` key, `%%` a literal `%`. Every substituted value is shell-quoted - the label is API text - and an empty setting disables it. Example: `notify-send "Claude %l" "%e at %p%%"`. |
+| **Run on limit crossing or reset** | A shell command run when a limit crosses 90% / 100% or when its window resets. Placeholders: `%e` event (`threshold` or `reset`), `%l` label, `%p` percent, `%t` threshold, `%k` key, `%%` a literal `%`. Each placeholder becomes a reference to an environment variable (`CUP_EVENT`, `CUP_LABEL`, `CUP_PERCENT`, `CUP_THRESHOLD`, `CUP_KEY`) quoted for where it stands, so the label - API text - is data even inside your own quotes; an empty setting disables it. Example: `notify-send "Claude %l" "%e at %p%%"`. |
 | **Show session cost** | Compute session cost locally via `ccusage`. |
 | **Show Cursor usage** | Add the Cursor team-spend section (see [[Cursor Integration]]). |
 | **Session pings** | Schedule the `claude` ping that opens the 5h window: on/off, times, weekdays, **Suggest times** for your working day, and the coverage it reaches. Writes the same systemd units / launchd agent as `./install.sh sessionping`, and shows when a ping last fired (see [[Installation]]). |
