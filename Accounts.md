@@ -50,7 +50,29 @@ it is set. In order:
    parked under a name derived from its email rather than lost.
 2. The target's access token is refreshed first if it is stale (see below). A
    refresh that fails leaves your current login untouched.
-3. The target's tokens and `oauthAccount` block are installed.
+3. The target's tokens and `oauthAccount` block are installed, with the move
+   approvals below in the same `~/.claude.json` write.
+
+**No "This session belongs to another account".** Claude Code ties a running
+session to the login it started with; after a switch it asks about the move
+and stops that session's subagents and workflow agents until it is answered.
+Its "don't ask again" answer is two keys of `~/.claude.json`:
+`approvedAccountMoves` (`"login:<accountUuid>:<orgUuid>>login:<accountUuid>:<orgUuid>": true`)
+and `knownAccounts` (`accountUuid -> {emailAddress, organizations}`). `save`,
+`use`, the panel switch and the auto-switch write both for every directed
+pair of saved accounts, uuids read from each profile's account block. Only
+those two keys are touched, an entry already there is kept as it is, the file
+is re-read right before an atomic replace and keeps its mode.
+`claudectl account approve-moves` does the same on demand: `--dry-run` lists
+what is missing and writes nothing, `--check` exits 1 when a pair is missing.
+A profile saved without an organization uuid (an old save) is skipped and
+named; `save` it again to include it.
+`claudectl account check-moves` is the proof: it reads the Claude Code
+transcripts written since the last switch (`.last-switch.json`) and exits 1
+when a subagent call (an error tool result), a background task (a failed or
+killed task notification) or a workflow agent (`failed: This session belongs
+to another account`) was stopped by the move. A mention of the phrase in a
+prompt, a message or a note never counts.
 
 **An interrupted switch** (a crash or a kill between the two writes) is marked
 in the store, so no client takes the half-installed login for either account.
@@ -168,7 +190,7 @@ that walks the saved list in order and wraps, plus one quiet line saying so and
 naming where it would go. That order is the same code-point order every client
 lists accounts in, so the line describes exactly what the button does. It is a
 manual rotation and is unrelated to the auto-switch below, which picks by
-headroom rather than by position.
+weekly reset and headroom rather than by position.
 
 ## Auto-switch
 
@@ -177,7 +199,12 @@ panels, a switch in the preferences / Settings),
 each poll checks whether the active
 account has crossed the threshold (90%, adjustable 50-100) on any limit. If
 another saved account has usage at least 15 points under the threshold, the
-panel switches to the one with the most headroom, notifies you (`Switched PRO →
+panel switches to the one whose weekly limit resets soonest - quota left on a
+week about to restart is lost otherwise - and among equal or unknown resets to
+the one with the most headroom (an account whose reset is unknown comes after
+those with one). The reset is the account's own weekly card, else the last one
+it reported. It never switches earlier than that: the trigger stays the
+threshold. It notifies you (`Switched PRO →
 PERSO: PRO was at 92% - 2 running sessions keep the old login until
 restarted`) and re-polls as the new account. Never twice within five minutes,
 never to an account it has no usage for, never when the current login is not a
@@ -196,6 +223,9 @@ claudectl account use NAME [--json]               make NAME the current login
 claudectl account rename NAME NEW                 rename a saved account
 claudectl account remove NAME                     forget a saved account
 claudectl account refresh [NAME]                  refresh the stored token(s) now
+claudectl account approve-moves [--dry-run|--check] [--json]
+                                                  approve every move between saved accounts in ~/.claude.json
+claudectl account check-moves [--json]            exit 1 when an agent was stopped by a switch since the last one
 claudectl account exec NAME -- CMD [ARG...]       run CMD as NAME, the current login untouched
 ```
 
@@ -360,7 +390,9 @@ and the status line. The GNOME extension (`lib/pure.js` + `lib/accounts.js`)
 and the macOS app (`ClaudeUsageCore/Accounts.swift` + `AccountStore.swift`)
 mirror it; `tests/fixtures/accounts.json` pins the decisions they must agree on
 (what a valid profile is, which saved account the live login is, when a token
-is valid / stale / expired, and the auto-switch rule). The usage snapshot the
+is valid / stale / expired, and the auto-switch rule). The move approvals are
+`lib/pure/accountMoves.js` and `ClaudeUsageCore/AccountMoves.swift`, pinned by
+`tests/fixtures/account-moves.json`. The usage snapshot the
 panels write for the status line is one small JSON file next to the profiles.
 
 The row states, the inline notices, the button-local answers and the rotation
